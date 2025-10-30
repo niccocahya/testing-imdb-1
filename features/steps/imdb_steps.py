@@ -79,30 +79,23 @@ def step_open_trailer(context):
     try:
         print("🎬 Mencoba membuka trailer...")
         
-        # DAPATKAN URL HALAMAN FILM SEKARANG
         current_url = context.driver.current_url
         print(f"🌐 Current URL: {current_url}")
         
-        # EKSTRAK ID FILM DARI URL
-        # URL format: https://www.imdb.com/title/tt1234567/
         if "/title/" in current_url:
             title_id = current_url.split("/title/")[1].split("/")[0]
             print(f"🎯 Title ID: {title_id}")
             
-            # BUAT URL TRAILER LANGSUNG
             trailer_url = f"https://www.imdb.com/title/{title_id}/videogallery/"
             print(f"🚀 Membuka trailer URL: {trailer_url}")
             
-            # BUKA URL TRAILER LANGSUNG
             context.driver.get(trailer_url)
             time.sleep(3)
             
-            # SEKARANG KLIK TRAILER PERTAMA
             trailer_links = context.driver.find_elements(By.XPATH, "//a[contains(@href, '/video/')]")
             print(f"📹 Ditemukan {len(trailer_links)} video links")
             
             if trailer_links:
-                # Cari yang ada text "Trailer"
                 for link in trailer_links:
                     if "Trailer" in link.text:
                         print("✅ Menemukan trailer, mengklik...")
@@ -110,7 +103,6 @@ def step_open_trailer(context):
                         time.sleep(5)
                         return
                 
-                # Jika tidak ada yang bertuliskan "Trailer", klik yang pertama
                 print("⏩ Klik video pertama...")
                 trailer_links[0].click()
                 time.sleep(5)
@@ -123,16 +115,13 @@ def step_open_trailer(context):
     except Exception as e:
         print(f"❌ Gagal membuka trailer: {e}")
         
-        # FALLBACK: COBA CARI DI HALAMAN UTAMA FILM
         print("🔄 Fallback: cari trailer di halaman utama...")
         context.driver.back()
         time.sleep(3)
         
-        # Scroll dan cari trailer
         context.driver.execute_script("window.scrollTo(0, 1000);")
         time.sleep(2)
         
-        # Cari semua elemen yang mungkin trailer
         elements_to_try = [
             "//button[contains(@aria-label, 'play')]",
             "//a[contains(@href, '/video/')]",
@@ -159,23 +148,19 @@ def step_open_trailer(context):
 @then('trailer film muncul di layar')
 def step_verify_trailer(context):
     try:
-        # Tunggu dan verifikasi video player
         print("🔍 Verifikasi video player...")
         
-        # Cek URL untuk memastikan kita di halaman video
         current_url = context.driver.current_url
         print(f"🌐 Video page URL: {current_url}")
         
         if "/video/" in current_url:
             print("✅ Berada di halaman video!")
         
-        # Tunggu video element
         video_element = WebDriverWait(context.driver, 15).until(
             EC.presence_of_element_located((By.TAG_NAME, "video"))
         )
         print("✅ Video element ditemukan!")
         
-        # Cek jika video bisa diputar
         try:
             is_playing = context.driver.execute_script("return !arguments[0].paused;", video_element)
             if is_playing:
@@ -191,7 +176,6 @@ def step_verify_trailer(context):
     except Exception as e:
         print(f"❌ Gagal verifikasi trailer: {e}")
         
-        # Coba cek iframe sebagai fallback
         try:
             iframe = context.driver.find_element(By.TAG_NAME, "iframe")
             print("✅ Video iframe ditemukan")
